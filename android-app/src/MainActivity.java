@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private TextView log;
     private Button backup, restore;
     private Uri tree;
+    private final Set<String> chosen = new HashSet<String>();
     private String root, current;
 
     @Override
@@ -48,11 +49,57 @@ public class MainActivity extends Activity {
         b.setText(label);
         b.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), code);
+                if (code == BACKUP) pickApps();
+                else startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), code);
             }
         });
         box.addView(b);
         return b;
+    }
+
+    /** Checklist of downloaded apps; the folder is chosen afterwards. */
+    private void pickApps() {
+        final PackageManager pm = getPackageManager();
+        Map<String, String> sorted = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+        for (ApplicationInfo info : pm.getInstalledApplications(0)) {
+            if ((info.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || info.packageName.equals(getPackageName())) continue;
+            sorted.put(pm.getApplicationLabel(info) + "\n" + info.packageName, info.packageName);
+        }
+        if (sorted.isEmpty()) {
+            say("No downloaded apps found.");
+            return;
+        }
+        final String[] labels = sorted.keySet().toArray(new String[0]);
+        final String[] packages = sorted.values().toArray(new String[0]);
+        final boolean[] ticked = new boolean[labels.length];
+        Arrays.fill(ticked, true);
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Choose apps / एप छान्नुहोस्")
+                .setMultiChoiceItems(labels, ticked, new DialogInterface.OnMultiChoiceClickListener() {
+                    public void onClick(DialogInterface d, int which, boolean on) { ticked[which] = on; }
+                })
+                .setPositiveButton("Back up", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        chosen.clear();
+                        for (int i = 0; i < ticked.length; i++) if (ticked[i]) chosen.add(packages[i]);
+                        if (chosen.isEmpty()) say("No apps selected.");
+                        else startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), BACKUP);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .setNeutralButton("All / None", null)
+                .show();
+        // Set after show() so that this button does not close the dialog.
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean on = false;
+                for (boolean t : ticked) if (!t) on = true;
+                for (int i = 0; i < ticked.length; i++) {
+                    ticked[i] = on;
+                    dialog.getListView().setItemChecked(i, on);
+                }
+            }
+        });
     }
 
     private void say(final String text) {
@@ -128,11 +175,13 @@ public class MainActivity extends Activity {
     }
 
     private void backUp() throws Exception {
+        if (chosen.isEmpty()) throw new IOException("No apps selected. Tap Back up again.");
         String folder = create(root, "kackup-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()), Document.MIME_TYPE_DIR);
         PackageManager pm = getPackageManager();
         JSONArray apps = new JSONArray();
         for (ApplicationInfo info : pm.getInstalledApplications(0)) {
             if ((info.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || info.packageName.equals(getPackageName())) continue;
+            if (!chosen.contains(info.packageName)) continue;
             try {
                 List<String> files = new ArrayList<String>();
                 files.add(info.sourceDir);
