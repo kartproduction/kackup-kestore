@@ -1,1 +1,54 @@
+name: Build Kackup & Kestore (Android APK & Windows EXE)
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build Windows EXE with PyInstaller
+        shell: pwsh
+        run: |
+          pip install -r windows-app/requirements.txt
+          pyinstaller --noconfirm --onefile --windowed --name "KackupKestore-Win" windows-app/kackup_win.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist/KackupKestore-Win.exe
+
+  deploy-site:
+    needs: build-windows-exe
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+          path: _site/downloads
+      - run: cp -r index.html sw.js manifest.webmanifest sample-manifest.json LICENSE icons _site/
+      - run: mkdir -p _site/downloads && cp release/kackup-kestore.apk _site/downloads/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
