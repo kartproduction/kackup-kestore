@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2d7a64" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Kackup &amp; Kestore — Split-APK Backup &amp; Restore</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --ink: #18221f;
+      --muted: #556560;
+      --accent: #2d7a64;
+      --accent-soft: #e6f2ee;
+      --border: #dfe8e4;
+      --terminal: #121917;
+      --terminal-ink: #d8ece5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 18px 64px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lang-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 600;
+      font-family: inherit; font-size: 0.88rem;
+    }
+
+    .hero {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px; margin-bottom: 28px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 1.8rem; }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 760px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 12px;
+      text-decoration: none; font-weight: 600; border: 1px solid var(--accent);
+      background: var(--accent); color: #fff; cursor: pointer; font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .btn.secondary { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .btn.ghost { background: var(--bg); color: var(--ink); border-color: var(--border); }
+    .btn.sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    .pwa-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .pwa-status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 600; color: var(--accent);
+    }
+
+    .web-workspace {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; margin-bottom: 28px;
+    }
+    .web-ws-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .web-ws-header h2 { margin: 0 0 4px; font-size: 1.25rem; }
+    .web-ws-header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .ws-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px;
+    }
+    @media (max-width: 820px) {
+      .ws-grid { grid-template-columns: 1fr; }
+    }
+    .ws-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    }
+    .ws-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .ws-input-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+    }
+    .ws-input {
+      width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-family: inherit; font-size: 0.85rem;
+    }
+    .ws-table-list {
+      display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-top: 10px;
+    }
+
+    .showcase-heading {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .showcase-heading h2 { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+    }
+    .device-col { display: flex; flex-direction: column; align-items: center; }
+    .device-caption { margin-top: 12px; font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+
+    .app-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .app-logo { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.98rem; color: var(--ink); }
+    .app-logo .dot { width: 9px; height: 9px; }
+    .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .nav-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      cursor: pointer; font-family: inherit;
+    }
+    .nav-pill.active { background: var(--accent); color: #fff; }
+    .nav-pill:hover:not(.active) { background: var(--accent-soft); color: var(--accent); }
+
+    .status-banner {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .status-date { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .status-headline { font-size: 1.05rem; font-weight: 700; margin: 2px 0; color: var(--ink); }
+    .status-sub { font-size: 0.82rem; color: var(--muted); }
+    .shield-badge {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft);
+      color: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+    }
+
+    .stat-chips {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .stat-chip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 6px; text-align: center; cursor: pointer;
+    }
+    .stat-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+    .stat-chip strong { display: block; font-size: 0.92rem; color: var(--ink); }
+    .stat-chip span { display: block; font-size: 0.7rem; color: var(--muted); }
+
+    .feature-card {
+      background: linear-gradient(145deg, var(--accent-soft) 0%, #eef5f2 100%);
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .feature-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 6px;
+    }
+    .feature-card h3 { margin: 0 0 6px; font-size: 1.08rem; color: var(--ink); }
+    .feature-card p { margin: 0 0 12px; font-size: 0.82rem; color: var(--muted); }
+
+    .quote-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; font-size: 0.8rem;
+    }
+    .quote-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .quote-ne { font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+    .quote-en { color: var(--muted); font-size: 0.76rem; }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 330px;
+      background: #18221f;
+      border-radius: 38px;
+      padding: 11px;
+      box-shadow: 0 14px 32px rgba(24, 34, 31, 0.12);
+    }
+    .phone-screen {
+      background: var(--card);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 620px;
+    }
+    .android-statusbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 18px 4px; font-size: 0.72rem; font-weight: 600; color: var(--muted);
+    }
+    .android-camera {
+      width: 10px; height: 10px; border-radius: 50%; background: #18221f;
+    }
+    .phone-body { padding: 10px 14px 14px; flex: 1; display: flex; flex-direction: column; }
+    .phone-scroll-list {
+      margin-top: 8px; display: flex; flex-direction: column; gap: 6px;
+      max-height: 165px; overflow-y: auto;
+    }
+    .mini-app-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .mini-app-item small { display: block; color: var(--muted); font-size: 0.68rem; }
+    .android-nav {
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 10px 0 8px; border-top: 1px solid var(--border); background: var(--card);
+    }
+    .android-pill { width: 34px; height: 4px; border-radius: 999px; background: #cbd5d1; }
+
+    .win-frame {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid #cbd5d1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(24, 34, 31, 0.10);
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+    }
+    .win-titlebar {
+      background: #18221f;
+      color: #ffffff;
+      height: 36px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .win-controls { display: flex; align-items: center; gap: 14px; font-family: monospace; font-size: 0.9rem; color: #cbd5d1; }
+    .win-body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; }
+    .win-header-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .win-split {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; flex: 1;
+    }
+    @media (max-width: 720px) {
+      .win-split { grid-template-columns: 1fr; }
+    }
+    .shortcut-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .shortcut-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .shortcut-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .shortcut-card strong { display: block; font-size: 0.86rem; color: var(--ink); margin-bottom: 2px; }
+    .shortcut-card span { display: block; font-size: 0.75rem; color: var(--muted); }
+
+    .win-app-list {
+      display: flex; flex-direction: column; gap: 8px; max-height: 215px; overflow-y: auto;
+    }
+    .app-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg); font-size: 0.84rem;
+    }
+    .app-row small { color: var(--muted); font-size: 0.74rem; display: block; }
+    .tag-missing { color: #9a3412; background: #ffedd5; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .tag-ok { color: #166534; background: #dcfce7; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+
+    .demo-log {
+      background: var(--terminal); color: var(--terminal-ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem; padding: 11px 12px; border-radius: 12px;
+      height: 115px; overflow-y: auto; white-space: pre-wrap; margin-top: auto;
+    }
+    .win-statusbar {
+      border-top: 1px solid var(--border); padding: 8px 20px; background: var(--bg);
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted);
+    }
+
+    footer { margin-top: 36px; color: var(--muted); font-size: 0.88rem; text-align: center; }
+    footer a { color: var(--muted); margin: 0 8px; }
+      header { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 10px 0; }
+      #wsWipeBtn { scroll-margin-top: 90px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#" id="brandLink" style="color:inherit;text-decoration:none;cursor:pointer"><span class="dot"></span><span id="brandTitle">Kackup &amp; Kestore</span></a>
+      <div class="header-actions">
+        <button class="btn secondary sm" id="topInstallBtn" type="button">Install Web App</button>
+        <button class="lang-btn" id="langToggle" type="button">EN • ने</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 id="heroTitle">Split-APK Backup &amp; Missing-App Restore</h1>
+      <p id="heroSub">Back up split-APK apps on Android or Windows, wipe your phone cleanly, and automatically restore only the apps that are not already installed — or install this Web App directly from your browser.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" id="installPwaBtn">Install from this browser</button>
+        <a class="btn secondary" href="./downloads/kackup-kestore.apk" download id="dlApk">Download Android APK</a>
+        <a class="btn secondary" href="./downloads/KackupKestore-Win.exe" download id="dlWin">Download Windows App</a>
+        <label class="btn ghost">
+          <span id="uploadLabel">Upload Manifest (.json)</span>
+          <input type="file" id="manifestInput" accept=".json,application/json" hidden />
+        </label>
+        <button class="btn ghost" type="button" id="btnWipe">Simulate Phone Wipe</button>
+      </div>
+
+      <div class="pwa-bar" id="pwaBanner">
+        <span class="pwa-status-pill" id="pwaStatusText">● Web App (PWA) ready — works offline after browser install</span>
+        <span id="pwaHintText">Chrome / Edge / Safari: Click 'Install from this browser' or use your browser's Add to Home Screen / Install App menu.</span>
+      </div>
+    </section>
+
+    <section class="web-workspace" id="webWorkspace">
+      <div class="web-ws-header">
+        <div>
+          <h2 id="wsTitle">Web App Workspace — Backup, Manifest &amp; Restore</h2>
+          <p id="wsSub">Manage split-APK packages, toggle installed/missing state, build a manifest JSON, and preview a missing-app restore (simulation; real installs need the Windows app).</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm" type="button" id="wsRestoreBtn">▶ Restore Missing in Web</button>
+          <button class="btn secondary sm" type="button" id="wsWipeBtn">Mark All Missing</button>
+          <button class="btn ghost sm" type="button" id="wsDownloadJsonBtn">Download Manifest</button>
+        </div>
+      </div>
+
+      <div class="ws-grid">
+        <div class="ws-box">
+          <h3 id="wsAddHeading">Add Split-APK App to Backup List</h3>
+          <div class="ws-input-row">
+            <input class="ws-input" id="wsAppName" type="text" placeholder="App Name (e.g. Kalendar)" />
+            <input class="ws-input" id="wsPkgName" type="text" placeholder="Package (e.g. com.kartproduction.kalendar)" />
+          </div>
+          <div class="ws-input-row">
+            <input class="ws-input" id="wsSplitsInput" type="text" placeholder="Splits (comma-separated, e.g. base.apk, split_config.arm64_v8a.apk)" />
+            <button class="btn sm" type="button" id="wsAddBtn">+ Add to Backup List</button>
+          </div>
+          <textarea class="ws-input" id="wsPaste" rows="3" placeholder="Paste output of: adb shell pm list packages"></textarea>
+          <button class="btn secondary sm" type="button" id="wsPasteBtn">Mark installed from list</button>
+          <div class="demo-log" style="height:125px; margin-top:10px;" id="wsLog">Web Workspace ready. Add apps, upload a .json manifest, or click "Restore Missing in Web".</div>
+        </div>
+
+        <div class="ws-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;" id="wsQueueHeading">Backup &amp; Restore Queue</h3>
+            <span style="font-size:0.78rem; color:var(--accent); font-weight:600;" id="wsQueueSummary">2 missing to install</span>
+          </div>
+          <input class="ws-input" id="wsSearch" type="search" placeholder="Search / खोज्नुहोस्" style="margin-top:8px" />
+          <div class="ws-table-list" id="wsQueueList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="showcase-heading">
+      <h2 id="showcaseTitle">See Kackup &amp; Kestore In the apps</h2>
+      <span style="font-size:0.84rem; color:var(--muted);" id="syncHint">Interactive demo — actions sync across Web App, Android &amp; Windows</span>
+    </div>
+
+    <div class="showcase-grid">
+      <!-- LEFT: ANDROID APP -->
+      <div class="device-col">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="android-statusbar">
+              <span>9:41</span>
+              <span class="android-camera"></span>
+              <span>5G • 100%</span>
+            </div>
+
+            <div class="phone-body">
+              <div class="app-topbar">
+                <div class="app-logo"><span class="dot"></span><span>Kackup &amp; Kestore</span></div>
+                <button class="lang-btn" style="padding:3px 9px; font-size:0.72rem;" id="androidLangBtn" type="button">EN • ने</button>
+              </div>
+
+              <div class="nav-pills" id="androidTabs">
+                <button class="nav-pill active" data-tab="restore" type="button" id="aTabRestore">Restore</button>
+                <button class="nav-pill" data-tab="backup" type="button" id="aTabBackup">Backup</button>
+                <button class="nav-pill" data-tab="splits" type="button" id="aTabSplits">Splits</button>
+                <button class="nav-pill" data-tab="wipe" type="button" id="aTabWipe">Wipe</button>
+              </div>
+
+              <div class="status-banner">
+                <div>
+                  <div class="status-date" id="androidDate">ANDROID LOCAL • PACKAGEINSTALLER</div>
+                  <div class="status-headline" id="androidHeadline">Ready to restore</div>
+                  <div class="status-sub" id="androidSub">Skips already installed apps</div>
+                </div>
+                <div class="shield-badge" id="androidMissingBadge">2</div>
+              </div>
+
+              <div class="stat-chips">
+                <div class="stat-chip active" data-filter="all">
+                  <strong id="mTotalCount">3</strong>
+                  <span id="chipTotalLbl">Total</span>
+                </div>
+                <div class="stat-chip" data-filter="missing">
+                  <strong id="mMissingCount">2</strong>
+                  <span id="chipMissingLbl">Missing</span>
+                </div>
+                <div class="stat-chip" data-filter="installed">
+                  <strong id="mInstalledCount">1</strong>
+                  <span id="chipInstalledLbl">Installed</span>
+                </div>
+                <div class="stat-chip" data-filter="splits">
+                  <strong id="mSplitCount">6</strong>
+                  <span id="chipSplitsLbl">Splits</span>
+                </div>
+              </div>
+
+              <div class="feature-card">
+                <div class="feature-meta">
+                  <span id="androidSessionLbl">• Split-APK Session</span>
+                  <span id="androidQueueTag">2 Missing</span>
+                </div>
+                <h3 id="androidCardTitle">Restore Missing Split-APKs</h3>
+                <p id="androidCardDesc">Installs base.apk + config splits only for apps missing on this phone.</p>
+                <div class="btn-row">
+                  <button class="btn sm" type="button" id="androidRestoreBtn">▶ Start Restore</button>
+                  <button class="btn secondary sm" type="button" id="androidWipeBtn">Reset Phone</button>
+                </div>
+              </div>
+
+              <input class="ws-input" id="mSearch" type="search" placeholder="Search / खोज्नुहोस्" />
+              <details style="font-size:0.78rem; margin-top:6px"><summary>Paste installed list / सूची टाँस्नुहोस्</summary>
+                <textarea class="ws-input" id="mPaste" rows="2" placeholder="package:com.kartproduction.kalm"></textarea>
+                <button class="btn secondary sm" type="button" id="mPasteBtn">Apply / लागू गर्नुहोस्</button>
+              </details>
+              <div class="phone-scroll-list" id="androidAppList"></div>
+
+              <div class="quote-card" style="margin-top:auto;">
+                <div class="quote-label" id="quoteLabel">DAILY NOTE • KACKUP &amp; KESTORE</div>
+                <div class="quote-ne">“सबै एप सुरक्षित भए फोन ढुक्कले रिसेट हुन्छ।”</div>
+                <div class="quote-en" id="quoteSub">“When every split APK is backed up, resetting feels effortless.”</div>
+              </div>
+            </div>
+
+            <div class="android-nav">
+              <span class="android-pill"></span>
+            </div>
+          </div>
+        </div>
+        <div class="device-caption" id="androidCaption">Android app</div>
+      </div>
+
+      <!-- RIGHT: WINDOWS APP -->
+      <div class="device-col">
+        <div class="win-frame">
+          <div class="win-titlebar">
+            <span id="winTitlebarText">Kackup &amp; Kestore — Windows ADB Companion</span>
+            <div class="win-controls">
+              <span>—</span>
+              <span>□</span>
+              <span>✕</span>
+            </div>
+          </div>
+
+          <div class="win-body">
+            <div class="win-header-row">
+              <div class="app-logo" style="font-size:1.08rem;"><span class="dot"></span><span>Kackup &amp; Kestore</span></div>
+              <div class="nav-pills" style="margin:0;" id="winTabs">
+                <button class="nav-pill active" data-wtab="restore" type="button" id="wTabRestore">Restore</button>
+                <button class="nav-pill" data-wtab="backup" type="button" id="wTabBackup">Backup</button>
+                <button class="nav-pill" data-wtab="splits" type="button" id="wTabSplits">Splits</button>
+                <button class="nav-pill" data-wtab="devices" type="button" id="wTabDevices">USB / Wi-Fi ADB</button>
+                <button class="nav-pill" data-wtab="log" type="button" id="wTabLog">ADB Log</button>
+              </div>
+              <button class="lang-btn" style="padding:4px 11px; font-size:0.78rem;" id="winLangBtn" type="button">EN • ने</button>
+            </div>
+
+            <div class="status-banner">
+              <div>
+                <div class="status-date" id="winDate">WINDOWS COMPANION • ADB BRIDGE CONNECTED</div>
+                <div class="status-headline" id="winHeadline">Kackup &amp; Kestore, ready to restore.</div>
+                <div class="status-sub" id="winSub">Connected via USB ADB — checks installed packages and runs adb install-multiple for missing apps.</div>
+              </div>
+              <div class="shield-badge" id="winAdbBadge">ADB</div>
+            </div>
+
+            <div class="btn-row" style="margin-bottom:12px">
+              <select class="ws-input" id="winDevice" style="width:auto" aria-label="Phone">
+                <option value="a">Phone 1 • USB (demo)</option><option value="b">Phone 2 • Wi-Fi (demo)</option>
+              </select>
+              <button class="btn secondary sm" type="button" id="winVerifyBtn">Verify files / फाइल जाँच</button>
+              <button class="btn ghost sm" type="button" id="winDamageBtn">Damage a file (demo) / फाइल बिगार्नुहोस्</button>
+            </div>
+
+            <div class="win-split">
+              <div style="display:flex; flex-direction:column;">
+                <div class="feature-card">
+                  <div class="feature-meta">
+                    <span>• adb install-multiple</span>
+                    <span id="winMissingTag">2 Missing Apps</span>
+                  </div>
+                  <h3 id="winCardTitle">Auto-Install Missing Apps via ADB</h3>
+                  <p id="winCardDesc">Upload your backup manifest, compare against <code>pm list packages -3</code>, and push only missing split-APKs to your phone.</p>
+                  <div class="btn-row">
+                    <button class="btn sm" type="button" id="winRestoreBtn">▶ Restore Missing Apps</button>
+                    <button class="btn secondary sm" type="button" id="winBackupBtn">Backup Connected Phone</button>
+                    <button class="btn ghost sm" type="button" id="winExportBtn">Export JSON</button>
+                  </div>
+                </div>
+
+                <div class="demo-log" id="adbLog">adb devices → 192.168.1.42:5555 (device)
+Loaded manifest: 3 apps (1 installed, 2 missing).
+Ready. Click "Restore Missing Apps" or "Simulate Phone Wipe".</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="font-size:0.88rem;" id="winShortcutsHeading">Kackup Shortcuts</strong>
+                  <span style="font-size:0.76rem; color:var(--accent); font-weight:600;" id="winCountLabel">3 apps in bundle</span>
+                </div>
+
+                <div class="shortcut-grid">
+                  <button class="shortcut-card" type="button" id="scSample">
+                    <strong id="scSampleTitle">Load Sample</strong>
+                    <span id="scSampleSub">Kalm, Kames, Kauncher</span>
+                  </button>
+                  <button class="shortcut-card" type="button" id="scWipe">
+                    <strong id="scWipeTitle">Simulate Wipe</strong>
+                    <span id="scWipeSub">Mark all apps missing</span>
+                  </button>
+                  <button class="shortcut-card" type="button" id="scAdbMode">
+                    <strong id="scAdbTitle">Toggle USB / Wi-Fi</strong>
+                    <span id="adbModeText">Mode: USB Debugging</span>
+                  </button>
+                  <button class="shortcut-card" type="button" id="scAddApp">
+                    <strong id="scAddTitle">+ Add Split App</strong>
+                    <span id="scAddSub">Test custom package</span>
+                  </button>
+                </div>
+
+                <div class="win-app-list" id="winAppList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="win-statusbar">
+            <span id="winFooterLeft">Device: Android 15 (ADB Ready)</span>
+            <span id="winFooterRight">© 2026 Kart Production. MIT License.</span>
+          </div>
+        </div>
+        <div class="device-caption" id="winCaption">Windows app</div>
+      </div>
+    </div>
+
+    <footer id="footerText">
+      © 2026 Kart Production. Licensed under the <a href="./LICENSE">MIT License</a>.
+      <a href="#webWorkspace">Web Workspace</a>
+      <a href="#heroTitle">Downloads</a>
+    </footer>
+  </div>
+
+  <script>
+    let deferredPrompt = null;
+    const installPwaBtn = document.getElementById("installPwaBtn");
+    const topInstallBtn = document.getElementById("topInstallBtn");
+    const pwaStatusText = document.getElementById("pwaStatusText");
+
+    let apps = [
+      { name: "Kalm", packageName: "com.kartproduction.kalm", splits: ["base.apk", "split_config.arm64_v8a.apk"], installed: true },
+      { name: "Kames", packageName: "com.kartproduction.kames", splits: ["base.apk", "split_config.arm64_v8a.apk", "split_config.en.apk"], installed: false },
+      { name: "Kauncher", packageName: "com.kartproduction.kauncher", splits: ["base.apk"], installed: false }
+    ];
+
+    let isNepali = false;
+    let usbMode = true;
+    let extraCounter = 1;
+    let pwaInstalled = false;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then(() => {
+          updatePwaTexts();
+        }).catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function updatePwaTexts() {
+      if (pwaInstalled) {
+        pwaStatusText.textContent = isNepali
+          ? "● Kackup & Kestore वेब एप इन्स्टल भयो!"
+          : "● Kackup & Kestore Web App installed!";
+      } else {
+        pwaStatusText.textContent = isNepali
+          ? "● वेब एप (PWA) तयार छ — ब्राउजरबाट इन्स्टल गरेपछि अफलाइन पनि चल्छ"
+          : "● Web App (PWA) ready — works offline after browser install";
+      }
+      document.getElementById("pwaHintText").textContent = isNepali
+        ? "Chrome / Edge / Safari: 'यस ब्राउजरबाट इन्स्टल गर्नुहोस्' वा ब्राउजरको Add to Home Screen / Install App मेनु थिच्नुहोस्।"
+        : "Chrome / Edge / Safari: Click 'Install from this browser' or use your browser's Add to Home Screen / Install App menu.";
+    }
+
+    async function triggerBrowserInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+          pwaInstalled = true;
+          updatePwaTexts();
+        }
+        deferredPrompt = null;
+      } else if (window.matchMedia("(display-mode: standalone)").matches) {
+        pwaInstalled = true;
+        updatePwaTexts();
+      } else {
+        alert(
+          isNepali
+            ? "ब्राउजर मेनु (⋮ वा Share) खोलेर 'Install app' वा 'Add to Home Screen' थिच्नुहोस्।"
+            : "Open your browser menu (⋮ or Share) and choose 'Install app' or 'Add to Home Screen' to install Kackup & Kestore."
+        );
+      }
+    }
+
+    installPwaBtn.addEventListener("click", triggerBrowserInstall);
+    topInstallBtn.addEventListener("click", triggerBrowserInstall);
+
+    const adbLog = document.getElementById("adbLog");
+    function appendLog(line) {
+      adbLog.textContent += "\n" + line;
+      adbLog.scrollTop = adbLog.scrollHeight;
+    }
+
+    const wsLog = document.getElementById("wsLog");
+    function appendWsLog(msg) {
+      wsLog.textContent += "\n" + msg;
+      wsLog.scrollTop = wsLog.scrollHeight;
+    }
+
+    const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const splitsOf = a => Array.isArray(a.splits) && a.splits.length ? a.splits : ["base.apk"];
+    const PKG = /^[A-Za-z]\w*(\.\w+)+$/;
+    let filter = "all";
+
+    function renderWebWorkspace() {
+      const missingCount = apps.filter(a => !a.installed).length;
+      document.getElementById("wsQueueSummary").textContent = isNepali
+        ? `${missingCount} वटा एप इन्स्टल गर्न बाँकी`
+        : `${missingCount} missing to install`;
+
+      document.getElementById("wsQueueList").innerHTML = apps.map((a, idx) => !(a.name + " " + a.packageName).toLowerCase().includes(document.getElementById("wsSearch").value.toLowerCase()) ? "" : `
+        <div class="app-row">
+          <div>
+            <strong>${esc(a.name)}</strong>
+            <small>${esc(a.packageName)} • ${esc(splitsOf(a).join(", "))}</small>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="${a.installed ? "tag-ok" : "tag-missing"}">
+              ${a.installed ? (isNepali ? "इन्स्टल भएको" : "Installed") : (isNepali ? "छुटेको" : "Missing")}
+            </span>
+            <button class="btn ghost sm" type="button" onclick="toggleAppInstalled(${idx})">
+              ${a.installed
+                ? (isNepali ? "छुटेको बनाउनुहोस्" : "Mark Missing")
+                : (isNepali ? "इन्स्टल भएको बनाउनुहोस्" : "Mark Installed")}
+            </button>
+            <button class="btn ghost sm" type="button" aria-label="Remove" onclick="removeApp(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleAppInstalled = function(idx) {
+      if (!apps[idx]) return;
+      apps[idx].installed = !apps[idx].installed;
+      renderAll();
+      appendWsLog(isNepali
+        ? `${apps[idx].packageName} को स्थिति बदलियो -> ${apps[idx].installed ? "इन्स्टल भएको" : "छुटेको"}।`
+        : `Toggled ${apps[idx].packageName} -> ${apps[idx].installed ? "Installed" : "Missing"}.`);
+    };
+
+    function renderAll() {
+      const total = apps.length;
+      const missing = apps.filter(a => !a.installed).length;
+      const installed = total - missing;
+      const splits = apps.reduce((acc, a) => acc + (splitsOf(a).length), 0);
+
+      document.getElementById("mTotalCount").textContent = total;
+      document.getElementById("mMissingCount").textContent = missing;
+      document.getElementById("mInstalledCount").textContent = installed;
+      document.getElementById("mSplitCount").textContent = splits;
+      document.getElementById("androidMissingBadge").textContent = missing;
+      document.getElementById("androidQueueTag").textContent = isNepali ? `${missing} बाँकी` : `${missing} Missing`;
+      document.getElementById("winMissingTag").textContent = isNepali ? `${missing} छुटेका एप` : `${missing} Missing Apps`;
+      document.getElementById("winCountLabel").textContent = isNepali ? `${total} एप बन्डलमा` : `${total} apps in bundle`;
+
+      document.getElementById("androidAppList").innerHTML = apps.filter(a => filter === "missing" ? !a.installed : filter === "installed" ? a.installed : true).filter(a => (a.name + " " + a.packageName).toLowerCase().includes(document.getElementById("mSearch").value.toLowerCase())).map(a => `
+        <div class="mini-app-item">
+          <div>
+            <strong>${esc(a.name)}</strong>
+            <small>${splitsOf(a).length} ${isNepali ? "स्प्लिट" : "splits"} • ${esc(a.packageName)}</small>
+          </div>
+          <span class="${a.installed ? "tag-ok" : "tag-missing"}">
+            ${a.installed ? (isNepali ? "इन्स्टल" : "Installed") : (isNepali ? "बाँकी" : "Missing")}
+          </span>
+          <button class="btn ghost sm" type="button" aria-label="Remove" onclick="removeApp(apps_index('${esc(a.packageName)}'))">✕</button>
+        </div>
+      `).join("");
+
+      document.getElementById("winAppList").innerHTML = apps.map(a => `
+        <div class="app-row">
+          <div>
+            <strong>${esc(a.name)}</strong>
+            <small>${esc(a.packageName)} (${esc(splitsOf(a).join(", "))})</small>
+          </div>
+          <span class="${a.installed ? "tag-ok" : "tag-missing"}">
+            ${a.installed ? (isNepali ? "इन्स्टल भएको" : "Installed") : (isNepali ? "छुटेको" : "Missing")}
+          </span>
+        </div>
+      `).join("");
+
+      renderWebWorkspace();
+      try { localStorage.setItem("kk-apps", JSON.stringify(apps)); } catch {}
+    }
+
+    function runRestore(source) {
+      apps.filter(a => !a.installed && damaged.has(a.packageName)).forEach(a => appendLog(`[FAIL] ${a.packageName}: ${isNepali ? "फाइल बिग्रिएको, छोडियो" : "file check failed, skipped"}`));
+      const missingApps = apps.filter(a => !a.installed && !damaged.has(a.packageName));
+      if (!missingApps.length && !apps.some(a => !a.installed)) {
+        appendLog(isNepali
+          ? `[${source}] म्यानिफेस्टका सबै एप पहिले नै इन्स्टल छन्।`
+          : `[${source}] All apps in manifest are already installed. Nothing to restore.`);
+        return;
+      }
+      missingApps.forEach(a => {
+        const splitStr = splitsOf(a).join(" ");
+        if (source === "Windows ADB") {
+          appendLog(`$ adb install-multiple ${splitStr}  # ${a.packageName} -> ${isNepali ? "सफल" : "Success"}`);
+        } else {
+          appendLog(isNepali
+            ? `[${source}] ${a.name} (${splitStr}) इन्स्टल भयो`
+            : `[${source}] Installing ${a.name} (${splitStr}) -> Installed`);
+        }
+        a.installed = true;
+      });
+      renderAll();
+      appendLog(isNepali
+        ? `[${source}] ${missingApps.length} वटा छुटेका एप रिस्टोर भयो।`
+        : `[${source}] Restored ${missingApps.length} missing app(s).`);
+    }
+
+    function simulateWipe() {
+      apps = apps.map(a => ({ ...a, installed: false }));
+      renderAll();
+      appendLog(isNepali
+        ? "फोन रिसेट सिमुलेसन: ब्याकअपका ० एप इन्स्टल भेटिए।"
+        : "Phone wiped: pm list packages -3 returned 0 installed backup apps.");
+    }
+
+    document.getElementById("androidRestoreBtn").addEventListener("click", () => runRestore("Android App"));
+    document.getElementById("winRestoreBtn").addEventListener("click", () => runRestore("Windows ADB"));
+    document.getElementById("androidWipeBtn").addEventListener("click", simulateWipe);
+    document.getElementById("btnWipe").addEventListener("click", simulateWipe);
+    document.getElementById("scWipe").addEventListener("click", simulateWipe);
+
+    document.getElementById("winBackupBtn").addEventListener("click", () => {
+      apps = apps.map(a => ({ ...a, installed: true }));
+      renderAll();
+      appendLog(isNepali
+        ? "$ adb shell pm list packages -3 -> स्प्लिट APK र kackup-manifest.json ब्याकअप भयो।"
+        : "$ adb shell pm list packages -3 -> Exported split APKs + kackup-manifest.json.");
+    });
+
+    document.getElementById("scSample").addEventListener("click", () => {
+      damaged.clear();
+      apps = [
+        { name: "Kalm", packageName: "com.kartproduction.kalm", splits: ["base.apk", "split_config.arm64_v8a.apk"], installed: true },
+        { name: "Kames", packageName: "com.kartproduction.kames", splits: ["base.apk", "split_config.arm64_v8a.apk", "split_config.en.apk"], installed: false },
+        { name: "Kauncher", packageName: "com.kartproduction.kauncher", splits: ["base.apk"], installed: false }
+      ];
+      renderAll();
+      appendLog(isNepali ? "नमूना म्यानिफेस्ट लोड भयो।" : "Loaded default Kackup & Kestore sample manifest.");
+    });
+
+    document.getElementById("scAdbMode").addEventListener("click", () => {
+      usbMode = !usbMode;
+      updateAdbModeText();
+      appendLog(usbMode
+        ? (isNepali ? "USB Debugging मोडमा स्विच गरियो।" : "Switched connection to USB Debugging.")
+        : (isNepali ? "Wireless ADB (192.168.1.42:5555) मोडमा स्विच गरियो।" : "Switched connection to Wireless ADB (192.168.1.42:5555)."));
+    });
+
+    function updateAdbModeText() {
+      document.getElementById("adbModeText").textContent = usbMode
+        ? (isNepali ? "मोड: USB डिबगिङ" : "Mode: USB Debugging")
+        : (isNepali ? "मोड: वायरलेस ADB" : "Mode: Wireless ADB");
+      document.getElementById("winFooterLeft").textContent = usbMode
+        ? (isNepali ? "डिभाइस: Android 15 (USB ADB तयार)" : "Device: Android 15 (ADB Ready)")
+        : (isNepali ? "डिभाइस: 192.168.1.42:5555 (Wi-Fi ADB)" : "Device: 192.168.1.42:5555 (Wi-Fi ADB)");
+    }
+
+    document.getElementById("scAddApp").addEventListener("click", () => {
+      const idx = extraCounter++;
+      apps.push({
+        name: `Kalendar ${idx}`,
+        packageName: `com.kartproduction.kalendar${idx}`,
+        splits: ["base.apk", "split_config.arm64_v8a.apk"],
+        installed: false
+      });
+      renderAll();
+      appendLog(isNepali
+        ? `छुटेको स्प्लिट-APK बन्डल थपियो: Kalendar ${idx}।`
+        : `Added missing split-APK bundle: Kalendar ${idx}.`);
+    });
+
+    document.getElementById("winExportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ app: "Kackup & Kestore", schemaVersion: 1, apps }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kackup-manifest.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      appendLog(isNepali ? "kackup-manifest.json डाउनलोड भयो।" : "Exported kackup-manifest.json.");
+    });
+
+    document.getElementById("manifestInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      try {
+        const parsed = JSON.parse(await file.text());
+        const raw = Array.isArray(parsed) ? parsed : parsed.apps;
+        if (!Array.isArray(raw) || !raw.every(x => x && PKG.test(x.packageName))) throw new Error();
+        apps = cleanApps(raw);
+      } catch {
+        alert(isNepali ? "यो मान्य Kackup म्यानिफेस्ट होइन।" : "That is not a valid Kackup manifest.");
+        return;
+      }
+      renderAll();
+      appendLog(isNepali
+        ? `${file.name} अपलोड भयो (${apps.length} एप)।`
+        : `Uploaded ${file.name} (${apps.length} apps).`);
+    });
+
+    document.getElementById("wsAddBtn").addEventListener("click", () => {
+      const nameVal = document.getElementById("wsAppName").value.trim();
+      const pkgVal = document.getElementById("wsPkgName").value.trim();
+      const splitsRaw = document.getElementById("wsSplitsInput").value.trim();
+      if (!nameVal && !pkgVal) return;
+      const wanted = pkgVal || `com.kartproduction.${nameVal.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      if (!PKG.test(wanted) || apps.some(a => a.packageName === wanted)) {
+        alert(isNepali ? "प्याकेज नाम गलत वा पहिले नै छ।" : "Package name is invalid or already in the list.");
+        return;
+      }
+      const finalName = nameVal || pkgVal;
+      const finalPkg = pkgVal || `com.kartproduction.${finalName.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      const splits = splitsRaw
+        ? splitsRaw.split(",").map(s => s.trim()).filter(Boolean)
+        : ["base.apk", "split_config.arm64_v8a.apk"];
+      apps.push({ name: finalName, packageName: finalPkg, splits, installed: false });
+      document.getElementById("wsAppName").value = "";
+      document.getElementById("wsPkgName").value = "";
+      document.getElementById("wsSplitsInput").value = "";
+      renderAll();
+      appendWsLog(isNepali
+        ? `${finalName} (${finalPkg}) ब्याकअप सूचीमा थपियो।`
+        : `Added ${finalName} (${finalPkg}) with splits: ${splits.join(", ")}.`);
+    });
+
+    document.getElementById("wsRestoreBtn").addEventListener("click", () => {
+      const beforeMissing = apps.filter(a => !a.installed).length;
+      runRestore("Web App");
+      appendWsLog(beforeMissing
+        ? (isNepali ? `वेब वर्कस्पेसमा ${beforeMissing} वटा छुटेका एप रिस्टोर भयो।` : `Restored ${beforeMissing} missing split-APK app(s) in Web Workspace.`)
+        : (isNepali ? "रिस्टोर गर्नुपर्ने छुटेको एप छैन।" : "No missing apps to restore."));
+    });
+
+    document.getElementById("wsWipeBtn").addEventListener("click", () => {
+      simulateWipe();
+      appendWsLog(isNepali ? "वेब वर्कस्पेसका सबै एप छुटेको (Missing) चिन्ह लगाइयो।" : "Marked all apps in Web Workspace as Missing.");
+    });
+
+    document.getElementById("wsDownloadJsonBtn").addEventListener("click", () => {
+      document.getElementById("winExportBtn").click();
+      appendWsLog(isNepali ? "kackup-manifest.json डाउनलोड भयो।" : "Downloaded kackup-manifest.json.");
+    });
+
+    function toggleLanguage() {
+      isNepali = !isNepali;
+      document.documentElement.lang = isNepali ? "ne" : "en";
+
+      const btnLabel = isNepali ? "ने • EN" : "EN • ने";
+      document.getElementById("langToggle").textContent = btnLabel;
+      document.getElementById("androidLangBtn").textContent = btnLabel;
+      document.getElementById("winLangBtn").textContent = btnLabel;
+
+      // Header & Hero
+      topInstallBtn.textContent = isNepali ? "वेब एप इन्स्टल" : "Install Web App";
+      document.getElementById("heroTitle").textContent = isNepali
+        ? "स्प्लिट-APK ब्याकअप र छुटेका एप रिस्टोर"
+        : "Split-APK Backup & Missing-App Restore";
+      document.getElementById("heroSub").textContent = isNepali
+        ? "एन्ड्रोइड वा विन्डोजमा स्प्लिट-APK एप ब्याकअप गर्नुहोस्, फोन रिसेट गर्नुहोस्, र इन्स्टल नभएका एप मात्र स्वतः रिस्टोर गर्नुहोस् — वा सिधै ब्राउजरबाट वेब एप इन्स्टल गर्नुहोस्।"
+        : "Back up split-APK apps on Android or Windows, wipe your phone cleanly, and automatically restore only the apps that are not already installed — or install this Web App directly from your browser.";
+      installPwaBtn.textContent = isNepali ? "यस ब्राउजरबाट इन्स्टल गर्नुहोस्" : "Install from this browser";
+      document.getElementById("dlApk").textContent = isNepali ? "एन्ड्रोइड APK डाउनलोड" : "Download Android APK";
+      document.getElementById("dlWin").textContent = isNepali ? "विन्डोज एप डाउनलोड" : "Download Windows App";
+      document.getElementById("uploadLabel").textContent = isNepali ? "म्यानिफेस्ट अपलोड (.json)" : "Upload Manifest (.json)";
+      document.getElementById("btnWipe").textContent = isNepali ? "फोन रिसेट सिमुलेट गर्नुहोस्" : "Simulate Phone Wipe";
+      updatePwaTexts();
+
+      // Web App Workspace
+      document.getElementById("wsTitle").textContent = isNepali
+        ? "वेब एप वर्कस्पेस — ब्याकअप, म्यानिफेस्ट र रिस्टोर"
+        : "Web App Workspace — Backup, Manifest & Restore";
+      document.getElementById("wsSub").textContent = isNepali
+        ? "स्प्लिट-APK प्याकेज व्यवस्थापन गर्नुहोस्, इन्स्टल/छुटेको स्थिति बदल्नुहोस्, म्यानिफेस्ट JSON बनाउनुहोस्, र रिस्टोरको पूर्वावलोकन हेर्नुहोस् (वास्तविक इन्स्टलका लागि विन्डोज एप चाहिन्छ)।"
+        : "Manage split-APK packages, toggle installed/missing state, build a manifest JSON, and preview a missing-app restore (simulation; real installs need the Windows app).";
+      document.getElementById("wsRestoreBtn").textContent = isNepali ? "▶ वेबमा छुटेका रिस्टोर" : "▶ Restore Missing in Web";
+      document.getElementById("wsWipeBtn").textContent = isNepali ? "सबै छुटेको बनाउनुहोस्" : "Mark All Missing";
+      document.getElementById("wsDownloadJsonBtn").textContent = isNepali ? "म्यानिफेस्ट डाउनलोड" : "Download Manifest";
+      document.getElementById("wsAddHeading").textContent = isNepali ? "ब्याकअप सूचीमा स्प्लिट-APK एप थप्नुहोस्" : "Add Split-APK App to Backup List";
+      document.getElementById("wsAppName").placeholder = isNepali ? "एपको नाम (जस्तै: Kalendar)" : "App Name (e.g. Kalendar)";
+      document.getElementById("wsPkgName").placeholder = isNepali ? "प्याकेज नाम (जस्तै: com.kartproduction.kalendar)" : "Package (e.g. com.kartproduction.kalendar)";
+      document.getElementById("wsSplitsInput").placeholder = isNepali ? "स्प्लिट फाइलहरू (जस्तै: base.apk, split_config.arm64_v8a.apk)" : "Splits (comma-separated, e.g. base.apk, split_config.arm64_v8a.apk)";
+      document.getElementById("wsAddBtn").textContent = isNepali ? "+ ब्याकअप सूचीमा थप्नुहोस्" : "+ Add to Backup List";
+      document.getElementById("wsQueueHeading").textContent = isNepali ? "ब्याकअप र रिस्टोर सूची" : "Backup & Restore Queue";
+
+      // Showcase heading
+      document.getElementById("showcaseTitle").textContent = isNepali
+        ? "एपहरूमा Kackup & Kestore हेर्नुहोस्"
+        : "See Kackup & Kestore In the apps";
+      document.getElementById("syncHint").textContent = isNepali
+        ? "इन्टर्‍याक्टिभ डेमो — वेब एप, एन्ड्रोइड र विन्डोजमा सिंक हुन्छ"
+        : "Interactive demo — actions sync across Web App, Android & Windows";
+
+      // Android Phone Preview
+      document.getElementById("aTabRestore").textContent = isNepali ? "रिस्टोर" : "Restore";
+      document.getElementById("aTabBackup").textContent = isNepali ? "ब्याकअप" : "Backup";
+      document.getElementById("aTabSplits").textContent = isNepali ? "स्प्लिट" : "Splits";
+      document.getElementById("aTabWipe").textContent = isNepali ? "रिसेट" : "Wipe";
+      document.getElementById("androidDate").textContent = isNepali ? "एन्ड्रोइड लोकल • प्याकेजइन्स्टलर" : "ANDROID LOCAL • PACKAGEINSTALLER";
+      document.getElementById("androidHeadline").textContent = isNepali ? "रिस्टोर गर्न तयार" : "Ready to restore";
+      document.getElementById("androidSub").textContent = isNepali ? "पहिले नै इन्स्टल भएका एप छोड्छ" : "Skips already installed apps";
+      document.getElementById("chipTotalLbl").textContent = isNepali ? "जम्मा" : "Total";
+      document.getElementById("chipMissingLbl").textContent = isNepali ? "बाँकी" : "Missing";
+      document.getElementById("chipInstalledLbl").textContent = isNepali ? "इन्स्टल" : "Installed";
+      document.getElementById("chipSplitsLbl").textContent = isNepali ? "स्प्लिट" : "Splits";
+      document.getElementById("androidSessionLbl").textContent = isNepali ? "• स्प्लिट-APK सत्र" : "• Split-APK Session";
+      document.getElementById("androidCardTitle").textContent = isNepali ? "छुटेका स्प्लिट-APK रिस्टोर" : "Restore Missing Split-APKs";
+      document.getElementById("androidCardDesc").textContent = isNepali
+        ? "फोनमा नभएका एपका लागि मात्र base.apk + config splits इन्स्टल गर्छ।"
+        : "Installs base.apk + config splits only for apps missing on this phone.";
+      document.getElementById("androidRestoreBtn").textContent = isNepali ? "▶ रिस्टोर सुरु" : "▶ Start Restore";
+      document.getElementById("androidWipeBtn").textContent = isNepali ? "फोन रिसेट" : "Reset Phone";
+      document.getElementById("quoteLabel").textContent = isNepali ? "दैनिक टिपोट • KACKUP & KESTORE" : "DAILY NOTE • KACKUP & KESTORE";
+      document.getElementById("quoteSub").textContent = isNepali
+        ? "“सबै स्प्लिट APK ब्याकअप भएपछि फोन रिसेट गर्न सजिलो हुन्छ।”"
+        : "“When every split APK is backed up, resetting feels effortless.”";
+      document.getElementById("androidCaption").textContent = isNepali ? "एन्ड्रोइड एप" : "Android app";
+
+      // Windows Desktop Preview
+      document.getElementById("winTitlebarText").textContent = isNepali
+        ? "Kackup & Kestore — विन्डोज ADB कम्प्यानियन"
+        : "Kackup & Kestore — Windows ADB Companion";
+      document.getElementById("wTabRestore").textContent = isNepali ? "रिस्टोर" : "Restore";
+      document.getElementById("wTabBackup").textContent = isNepali ? "ब्याकअप" : "Backup";
+      document.getElementById("wTabSplits").textContent = isNepali ? "स्प्लिट" : "Splits";
+      document.getElementById("wTabDevices").textContent = isNepali ? "USB / Wi-Fi ADB" : "USB / Wi-Fi ADB";
+      document.getElementById("wTabLog").textContent = isNepali ? "ADB लग" : "ADB Log";
+      document.getElementById("winDate").textContent = isNepali
+        ? "विन्डोज कम्प्यानियन • ADB ब्रिज जोडिएको"
+        : "WINDOWS COMPANION • ADB BRIDGE CONNECTED";
+      document.getElementById("winHeadline").textContent = isNepali
+        ? "Kackup & Kestore, रिस्टोर गर्न तयार छ।"
+        : "Kackup & Kestore, ready to restore.";
+      document.getElementById("winSub").textContent = isNepali
+        ? "USB ADB मार्फत जोडिएको — इन्स्टल भएका प्याकेज जाँच्छ र छुटेका एपका लागि मात्र adb install-multiple चलाउँछ।"
+        : "Connected via USB ADB — checks installed packages and runs adb install-multiple for missing apps.";
+      document.getElementById("winCardTitle").textContent = isNepali
+        ? "ADB मार्फत छुटेका एप स्वतः इन्स्टल गर्नुहोस्"
+        : "Auto-Install Missing Apps via ADB";
+      document.getElementById("winCardDesc").innerHTML = isNepali
+        ? "ब्याकअप म्यानिफेस्ट अपलोड गर्नुहोस्, <code>pm list packages -3</code> सँग तुलना गर्नुहोस्, र छुटेका स्प्लिट-APK मात्र फोनमा पठाउनुहोस्।"
+        : "Upload your backup manifest, compare against <code>pm list packages -3</code>, and push only missing split-APKs to your phone.";
+      document.getElementById("winRestoreBtn").textContent = isNepali ? "▶ छुटेका एप रिस्टोर गर्नुहोस्" : "▶ Restore Missing Apps";
+      document.getElementById("winBackupBtn").textContent = isNepali ? "जोडिएको फोन ब्याकअप" : "Backup Connected Phone";
+      document.getElementById("winExportBtn").textContent = isNepali ? "JSON निर्यात" : "Export JSON";
+      document.getElementById("winShortcutsHeading").textContent = isNepali ? "Kackup सर्टकटहरू" : "Kackup Shortcuts";
+      document.getElementById("scSampleTitle").textContent = isNepali ? "नमूना लोड" : "Load Sample";
+      document.getElementById("scSampleSub").textContent = isNepali ? "Kalm, Kames, Kauncher" : "Kalm, Kames, Kauncher";
+      document.getElementById("scWipeTitle").textContent = isNepali ? "रिसेट सिमुलेट" : "Simulate Wipe";
+      document.getElementById("scWipeSub").textContent = isNepali ? "सबै एप छुटेको बनाउनुहोस्" : "Mark all apps missing";
+      document.getElementById("scAdbTitle").textContent = isNepali ? "USB / Wi-Fi बदल्नुहोस्" : "Toggle USB / Wi-Fi";
+      document.getElementById("scAddTitle").textContent = isNepali ? "+ स्प्लिट एप थप्नुहोस्" : "+ Add Split App";
+      document.getElementById("scAddSub").textContent = isNepali ? "नयाँ प्याकेज जाँच्नुहोस्" : "Test custom package";
+      updateAdbModeText();
+      document.getElementById("winFooterRight").textContent = isNepali
+        ? "© २०२६ Kart Production। MIT इजाजतपत्र।"
+        : "© 2026 Kart Production. MIT License.";
+      document.getElementById("winCaption").textContent = isNepali ? "विन्डोज एप" : "Windows app";
+
+      // Footer
+      document.getElementById("footerText").innerHTML = isNepali
+        ? '© २०२६ Kart Production। <a href="./LICENSE">MIT इजाजतपत्र</a> अन्तर्गत जारी। <a href="#webWorkspace">वेब वर्कस्पेस</a> <a href="#heroTitle">डाउनलोडहरू</a>'
+        : '© 2026 Kart Production. Licensed under the <a href="./LICENSE">MIT License</a>. <a href="#webWorkspace">Web Workspace</a> <a href="#heroTitle">Downloads</a>';
+
+      renderAll();
+    }
+
+    document.getElementById("langToggle").addEventListener("click", toggleLanguage);
+    document.getElementById("androidLangBtn").addEventListener("click", toggleLanguage);
+    document.getElementById("winLangBtn").addEventListener("click", toggleLanguage);
+
+    function cleanApps(list) {
+      return list.filter(x => x && PKG.test(x.packageName)).map(x => ({
+        ...x, name: String(x.name || x.packageName), splits: splitsOf(x).map(String), installed: Boolean(x.installed)
+      }));
+    }
+    window.removeApp = idx => { apps.splice(idx, 1); renderAll(); };
+    document.getElementById("wsSearch").addEventListener("input", renderWebWorkspace);
+    document.querySelectorAll(".stat-chip").forEach(chip => chip.addEventListener("click", () => {
+      filter = chip.dataset.filter;
+      document.querySelectorAll(".stat-chip").forEach(c => c.classList.toggle("active", c === chip));
+      renderAll();
+    }));
+    document.querySelectorAll("#androidTabs button, #winTabs button").forEach(b => b.style.pointerEvents = "none");
+    document.getElementById("wsPasteBtn").addEventListener("click", () => {
+      const found = new Set(document.getElementById("wsPaste").value.split(/\s+/).filter(l => l.startsWith("package:")).map(l => l.slice(8)));
+      if (!found.size) return;
+      apps.forEach(a => a.installed = found.has(a.packageName));
+      renderAll();
+    });
+    // Don't offer placeholder files as real downloads
+    ["dlApk", "dlWin"].forEach(id => {
+      const link = document.getElementById(id);
+      fetch(link.href, { method: "HEAD", cache: "no-store" }).then(r => {
+        if (!r.ok || Number(r.headers.get("content-length") || 1e6) < 1000) {
+          link.removeAttribute("href");
+          link.style.opacity = 0.5;
+          link.title = "Not built yet";
+        }
+      }).catch(() => {});
+    });
+    try {
+      const saved = JSON.parse(localStorage.getItem("kk-apps"));
+      if (Array.isArray(saved)) apps = cleanApps(saved);
+    } catch {}
+    const damaged = new Set();
+    const phones = {};
+    let phone = "a";
+    window.apps_index = pkg => apps.findIndex(a => a.packageName === pkg);
+    function applyList(text) {
+      const found = new Set(text.split(/\s+/).filter(l => l.startsWith("package:")).map(l => l.slice(8)));
+      if (!found.size) return;
+      apps.forEach(a => a.installed = found.has(a.packageName));
+      renderAll();
+    }
+    document.getElementById("mSearch").addEventListener("input", renderAll);
+    document.getElementById("mPasteBtn").addEventListener("click", () => applyList(document.getElementById("mPaste").value));
+    document.getElementById("winDevice").addEventListener("change", e => {
+      phones[phone] = new Set(apps.filter(a => a.installed).map(a => a.packageName));
+      phone = e.target.value;
+      apps.forEach(a => a.installed = Boolean(phones[phone] && phones[phone].has(a.packageName)));
+      renderAll();
+      appendLog(`adb -s ${phone === "a" ? "PHONE1" : "PHONE2"} shell pm list packages`);
+    });
+    document.getElementById("winDamageBtn").addEventListener("click", () => {
+      const target = apps.find(a => !a.installed && !damaged.has(a.packageName));
+      if (!target) return;
+      damaged.add(target.packageName);
+      appendLog(`Demo: damaged ${target.packageName}`);
+    });
+    document.getElementById("winVerifyBtn").addEventListener("click", () => {
+      apps.forEach(a => appendLog(`${damaged.has(a.packageName) ? "[FAIL]" : "[OK]"} SHA-256 (demo): ${a.packageName}`));
+    });
+    document.getElementById("brandLink").addEventListener("click", e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("btnWipe").addEventListener("click", () => {
+      const msg = !apps.length ? (isNepali ? "सूची खाली छ। पहिले एप थप्नुहोस्।" : "Your list is empty. Add an app or load the sample first.")
+        : (isNepali ? `वाइप सिमुलेसन: ${apps.length} एप छुटेका देखिन्छन्।` : `Simulated wipe: ${apps.length} apps now marked missing.`);
+      document.getElementById("pwaHintText").textContent = msg;
+      document.getElementById("wsWipeBtn").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    renderAll();
+  </script>
+</body>
+</html>

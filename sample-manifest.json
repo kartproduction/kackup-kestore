@@ -1,0 +1,30 @@
+{
+  "app": "Kackup & Kestore",
+  "schemaVersion": 1,
+  "apps": [
+    {
+      "name": "Kalm",
+      "packageName": "com.kartproduction.kalm",
+      "splits": [
+        "base.apk",
+        "split_config.arm64_v8a.apk"
+      ]
+    },
+    {
+      "name": "Kames",
+      "packageName": "com.kartproduction.kames",
+      "splits": [
+        "base.apk",
+        "split_config.arm64_v8a.apk",
+        "split_config.en.apk"
+      ]
+    },
+    {
+      "name": "Kauncher",
+      "packageName": "com.kartproduction.kauncher",
+      "splits": [
+        "base.apk"
+      ]
+    }
+  ]
+}
