@@ -1100,6 +1100,19 @@ Ready. Click "Restore Missing Apps" or "Simulate Phone Wipe".</div>
       document.getElementById("pwaHintText").textContent = msg;
       document.getElementById("wsWipeBtn").scrollIntoView({ behavior: "smooth", block: "start" });
     });
+    // Shows "2026" this year, then "2026–2027" and so on automatically.
+    function updateYear() {
+      const year = new Date().getFullYear();
+      if (year <= 2026) return;
+      ["footerText", "winFooterRight"].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = el.innerHTML.replace(/(©|&copy;)\s*2026(–\d{4})?/, `© 2026–${year}`);
+        const nepali = String(year).replace(/\d/g, d => "०१२३४५६७८९"[d]);
+        el.innerHTML = el.innerHTML.replace(/© २०२६(–[०-९]{4})?/, `© २०२६–${nepali}`);
+      });
+    }
+    document.getElementById("langToggle").addEventListener("click", updateYear);
+    updateYear();
     renderAll();
   </script>
 </body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kackup-kestore-v9';
+const CACHE_NAME = 'kackup-kestore-v10';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './sample-manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
